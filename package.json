@@ -12,7 +12,7 @@
     "check": "pnpm fmt:check && pnpm build && pnpm lint && pnpm typecheck && pnpm test",
     "changeset": "changeset",
     "version": "changeset version && pnpm install --lockfile-only",
-    "release": "pnpm build && changeset publish"
+    "release": "pnpm build && pnpm -r publish --provenance --access public --no-git-checks && changeset tag"
   },
   "devDependencies": {
     "@changesets/cli": "catalog:",
