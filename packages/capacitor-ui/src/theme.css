@@ -1,0 +1,52 @@
+/*
+ * UI defaults (@taulit/capacitor-ui). Apps override them in their own src/theme.css, which loads after.
+ * Dark mode is true black on both platforms (OLED): the page is black, cards and controls are the accents.
+ * Also on .k-app: a brand color class on KonstaApp's root (`k-color-brand-*`) writes Konsta's surfaces there too.
+ */
+:root,
+.k-app {
+  --k-color-md-dark-surface: rgb(0 0 0);
+  --k-color-md-dark-surface-1: rgb(28 28 30);
+  --k-color-md-dark-surface-2: rgb(0 0 0);
+  --k-color-md-dark-surface-3: rgb(44 44 46);
+  --k-color-md-dark-surface-4: rgb(44 44 46);
+  --k-color-md-dark-surface-5: rgb(58 58 60);
+  --k-color-md-dark-surface-variant: rgb(28 28 30);
+}
+
+/* Brand text, icons and indicators (Konsta's and the app's `text-primary`: ghost, outline and soft buttons, links,
+   check marks; `border-primary`/`divide-primary`: outline buttons, segmented controls, focused inputs, checked boxes)
+   use --ui-primary-text, fills (`bg-primary`: solid buttons, toggles, progress) keep the brand color. Konsta's iOS
+   theme uses the brand color for both, which can miss WCAG AA as text (on black, on the tonal fill, on grey pages);
+   ../theme.gen.css sets a tone of it per mode under .k-ios. Material takes Konsta's own primary, which is AA on its
+   surfaces. Outside .k-app the brand color itself. Inline, so the variable resolves on each element (it differs
+   per theme and mode). */
+.k-material {
+  --ui-primary-text: var(--k-color-md-light-primary);
+}
+.dark .k-material {
+  --ui-primary-text: var(--k-color-md-dark-primary);
+}
+@theme inline {
+  --text-color-primary: var(--ui-primary-text, var(--color-primary));
+  --border-color-primary: var(--ui-primary-text, var(--color-primary));
+}
+
+/* Input fields: rounded like the other controls, not Konsta's square boxes. (Konsta's ListInput ignores
+   className, so this can't be a slot class.) Apps change --ui-input-radius. */
+:root {
+  --ui-input-radius: 0.75rem;
+}
+.k-list-input .rounded,
+.k-list-input .rounded-lg {
+  border-radius: var(--ui-input-radius);
+}
+.k-list-input .rounded-t {
+  border-top-left-radius: var(--ui-input-radius);
+  border-top-right-radius: var(--ui-input-radius);
+}
+
+/* Room for a button inside the row (password reveal in ui/input.tsx). */
+.k-list-input {
+  position: relative;
+}

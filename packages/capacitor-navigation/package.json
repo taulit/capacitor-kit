@@ -1,0 +1,44 @@
+{
+  "name": "@taulit/capacitor-navigation",
+  "version": "0.1.0",
+  "description": "Native feeling page stack for TanStack Router in Capacitor apps: iOS edge swipe, Android predictive back",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taulit/capacitor-kit.git",
+    "directory": "packages/capacitor-navigation"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@capacitor/core": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@taulit/capacitor-native": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@tanstack/react-router": "1.170.46",
+    "@taulit/capacitor-native": "workspace:^",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
