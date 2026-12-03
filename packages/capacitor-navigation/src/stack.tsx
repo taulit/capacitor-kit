@@ -450,7 +450,8 @@ export function Stack({ rootBack }: Props) {
       }
       if (s.axis === 'y') {
         swipe.current = null
-        return release()
+        release()
+        return
       }
       e.preventDefault()
       s.lastX = t.clientX
@@ -472,7 +473,10 @@ export function Stack({ rootBack }: Props) {
       const s = swipe.current
       swipe.current = null
       if (!s) return
-      if (phase.current !== 'gesture') return release()
+      if (phase.current !== 'gesture') {
+        release()
+        return
+      }
       const velocity = (s.lastX - s.x) / Math.max(1, s.lastT - s.t)
       const recent = e.timeStamp - s.lastT < 100 ? velocity : 0
       if (progress.current > 0.4 || recent > 0.5) {

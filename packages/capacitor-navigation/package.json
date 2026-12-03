@@ -23,7 +23,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc"
+    "typecheck": "tsrs --noEmit --fast"
   },
   "devDependencies": {
     "@capacitor/core": "catalog:",
