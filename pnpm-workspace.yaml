@@ -11,16 +11,27 @@ catalog:
   '@types/react-dom': ^19.3.0
   konsta: ^5.5.0
   oxfmt: ^0.76.0
-  oxlint: ^1.91.0
-  oxlint-tsgolint: ^7.0.2005
+  oxlint: ^1.96.0
   react: ^19.3.1
   react-dom: ^19.3.1
   tailwind-merge: ^3.7.0
   tailwind-variants: ^4.0.1
   tsdown: ^0.23.5
+  tsrs: 7.1.0-beta.tsrs9
   typescript: ^7.0.2
   vite: ^8.3.5
   vitest: ^5.1.0
 
 allowBuilds:
   esbuild: true
+
+minimumReleaseAgeExclude:
+  - '@tsrs/darwin-arm64@7.1.0-beta.tsrs9'
+  - '@tsrs/darwin-x64@7.1.0-beta.tsrs9'
+  - '@tsrs/linux-arm64-gnu@7.1.0-beta.tsrs9'
+  - '@tsrs/linux-arm64-musl@7.1.0-beta.tsrs9'
+  - '@tsrs/linux-x64-gnu@7.1.0-beta.tsrs9'
+  - '@tsrs/linux-x64-musl@7.1.0-beta.tsrs9'
+  - '@tsrs/win32-arm64@7.1.0-beta.tsrs9'
+  - '@tsrs/win32-x64@7.1.0-beta.tsrs9'
+  - tsrs@7.1.0-beta.tsrs9

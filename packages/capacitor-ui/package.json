@@ -28,7 +28,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc"
+    "typecheck": "tsrs --noEmit --fast"
   },
   "devDependencies": {
     "@tanstack/react-router": "catalog:",

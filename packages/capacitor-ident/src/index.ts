@@ -21,7 +21,10 @@ const api = () => window.taulitIdent
 export function identAppReady() {
   requestAnimationFrame(() => {
     const ident = api()
-    if (ident) return ident.ready()
+    if (ident) {
+      ident.ready()
+      return
+    }
     // the boot script never ran or failed early (old WebView): its overlay must not cover the app
     document.getElementById('taulit-ident')?.remove()
     document.getElementById('root')?.removeAttribute('inert')

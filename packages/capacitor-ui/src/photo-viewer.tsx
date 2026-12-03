@@ -431,7 +431,10 @@ export function PhotoViewer({ photos, start, onClose, texts }: Props) {
         g.from = { x: unrubber(z.x, b.x), y: unrubber(z.y, b.y) }
         return
       }
-      if (pointers.current.size > 1) return startPinch()
+      if (pointers.current.size > 1) {
+        startPinch()
+        return
+      }
       gesture.current = null
       clampZoom()
       placeZoom(true)
@@ -440,7 +443,10 @@ export function PhotoViewer({ photos, start, onClose, texts }: Props) {
     if (pointers.current.size > 0) return
     gesture.current = null
     // the system took the touch (a scroll, a notification): back to rest, nothing commits
-    if (e.type === 'pointercancel') return settle()
+    if (e.type === 'pointercancel') {
+      settle()
+      return
+    }
     const { w, h } = size()
     const v = e.timeStamp - g.lastTime < FLING_WINDOW ? g.velocity : { x: 0, y: 0 }
     if (!g.mode && e.timeStamp - g.startTime < 350) {
