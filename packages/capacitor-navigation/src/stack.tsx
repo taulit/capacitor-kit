@@ -148,6 +148,12 @@ export function Stack({ rootBack }: Props) {
     const { top, under } = pair()
     if (top) top.style.transform = `translate3d(${p * 100}%,0,0)`
     if (under) {
+      // the page below shows: a see-through top page (a camera or scanner with the native preview behind the web
+      // view) turns opaque until it rests again, or the page below shows through its hole
+      if (top) {
+        top.style.backgroundColor = '#000'
+        top.style.visibility = 'visible'
+      }
       under.style.visibility = 'visible'
       under.style.transform = `translate3d(${-(1 - p) * PARALLAX * 100}%,0,0)`
       const dim = under.lastElementChild as HTMLElement
@@ -162,6 +168,7 @@ export function Stack({ rootBack }: Props) {
       if (!el || el.style.visibility === 'hidden') continue
       el.style.visibility = 'hidden'
       el.style.transform = ''
+      el.style.backgroundColor = ''
       ;(el.lastElementChild as HTMLElement).style.opacity = '0'
     }
   }
@@ -189,12 +196,15 @@ export function Stack({ rootBack }: Props) {
     anim.current = requestAnimationFrame(step)
   }
 
+  /** At rest: the page below hides again and the top page may be see-through again. */
+  const settle = () => {
+    const { top, under } = pair()
+    if (under) under.style.visibility = 'hidden'
+    if (top) top.style.backgroundColor = ''
+  }
+
   /** Spring the top page back and hide the one below again. */
-  const springBack = () =>
-    tween(0, () => {
-      const { under } = pair()
-      if (under) under.style.visibility = 'hidden'
-    })
+  const springBack = () => tween(0, settle)
 
   /** Gesture finished: the top page is already off screen, now let the router go back. */
   const backAfterGesture = () => {
@@ -304,6 +314,7 @@ export function Stack({ rootBack }: Props) {
     const top = els.current.get(last(entries).key)
     if (top && progress.current === 0) {
       top.style.transform = ''
+      top.style.backgroundColor = ''
       top.style.visibility = 'visible'
     }
   }, [entries])
@@ -314,10 +325,7 @@ export function Stack({ rootBack }: Props) {
     if (entering.current !== last(list).key) return
     entering.current = null
     place(1)
-    tween(0, () => {
-      const { under } = pair()
-      if (under) under.style.visibility = 'hidden'
-    })
+    tween(0, settle)
   }, [entries])
 
   // Android predictive back: only intercept while there is something to pop, or a root page has a back target.
