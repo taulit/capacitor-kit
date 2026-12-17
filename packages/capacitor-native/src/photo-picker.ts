@@ -1,3 +1,4 @@
+import { photoPreview } from './controls.ts'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 
 /**
@@ -35,12 +36,28 @@ export function checkPhotoPicker() {
 export const photoPickerReady = () => ready
 
 /** Opens the native picker for up to `limit` photos and reads the picked ones as files. */
-export async function pickPhotos(limit: number): Promise<File[]> {
+export async function pickPhotos(limit: number, options?: { maxSide: number }): Promise<File[]> {
   const { photos } = await PhotoPicker.pickImages({ limit })
-  return Promise.all(
-    photos.map(async (p) => {
-      const blob = await (await fetch(Capacitor.convertFileSrc(p.path))).blob()
-      return new File([blob], p.name, { type: p.type || blob.type })
-    }),
-  )
+  const files: File[] = []
+  // Bound memory use without changing selection order. Preserve transparency and animations.
+  for (const p of photos) {
+    if (options && /^image\/(jpeg|heic|heif)$/i.test(p.type)) {
+      const preview = await photoPreview(p.path, options.maxSide)
+      if (preview) {
+        const file = new File([preview], 'photo.jpg', { type: 'image/jpeg' })
+        prepared.add(file)
+        files.push(file)
+        continue
+      }
+    }
+    const response = await fetch(Capacitor.convertFileSrc(p.path))
+    if (!response.ok) throw new Error('Picked photo unavailable')
+    const blob = await response.blob()
+    files.push(new File([blob], p.name, { type: p.type || blob.type }))
+  }
+  return files
 }
+
+const prepared = new WeakSet<File>()
+/** Only files encoded without source metadata by our native decoder. */
+export const preparedPhoto = (file: File) => prepared.has(file)

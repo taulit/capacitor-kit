@@ -1,6 +1,6 @@
 {
   "name": "@taulit/capacitor-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "UI components for taulit Capacitor apps in the style of Nuxt UI (tailwind-variants, defineUiConfig, ui prop) on top of Konsta",
   "license": "MIT",
   "repository": {
@@ -32,6 +32,7 @@
   },
   "devDependencies": {
     "@tanstack/react-router": "catalog:",
+    "@taulit/capacitor-native": "workspace:*",
     "@taulit/capacitor-navigation": "workspace:*",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -43,6 +44,7 @@
   },
   "peerDependencies": {
     "@tanstack/react-router": "1.170.46",
+    "@taulit/capacitor-native": "workspace:^",
     "@taulit/capacitor-navigation": "workspace:^",
     "konsta": "^5.5.0",
     "react": "^19.0.0",

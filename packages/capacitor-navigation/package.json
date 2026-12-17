@@ -1,6 +1,6 @@
 {
   "name": "@taulit/capacitor-navigation",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Native feeling page stack for TanStack Router in Capacitor apps: iOS edge swipe, Android predictive back",
   "license": "MIT",
   "repository": {

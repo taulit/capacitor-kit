@@ -50,3 +50,21 @@
 .k-list-input {
   position: relative;
 }
+
+/* Konsta sizes the track, thumb and travel in spacing units, but the border in px.
+   Keep the same ratio when the root text grows. The whole label remains tappable. */
+.taulit-toggle {
+  --color-ios-light-surface-1-shade: #c6c6cc;
+  --spacing: 4px;
+  flex: none;
+}
+.taulit-toggle:has(input:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .taulit-toggle,
+  .taulit-toggle * {
+    transition: none;
+  }
+}

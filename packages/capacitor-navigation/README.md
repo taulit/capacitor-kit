@@ -17,7 +17,7 @@ export const Route = createRootRoute({ component: () => <Stack rootBack={tabRoot
 - `useStackBack()`: back with the stack's animation; `usePopToRoot()(to)`: back to the root entry from any depth,
   then show the root page `to`; `useIsRootEntry()`; `useCloseOnBack(open, close)`: system back closes an overlay
   first.
-- `preloadRoutes(router)`: loads every lazy route chunk after the first screen, so no page waits for its code.
+- `preloadRoutes(router, ids)` warms selected route IDs after the first screen. Omitting IDs warms every route.
 
 Needs the app's Android plugin `TaulitNative` (see `@taulit/capacitor-native`) for predictive back, and the Tailwind
 `@source` for this package (see `@taulit/capacitor-ui`).

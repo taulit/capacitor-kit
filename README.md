@@ -6,11 +6,10 @@ Shared packages for taulit Capacitor apps (React, TanStack Router, Konsta, Tailw
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | [`@taulit/capacitor-ui`](packages/capacitor-ui)                 | components in the style of Nuxt UI (`tailwind-variants`, `defineUiConfig`, `ui` prop) on top of Konsta |
 | [`@taulit/capacitor-navigation`](packages/capacitor-navigation) | page stack with iOS edge swipe and Android predictive back                                             |
-| [`@taulit/capacitor-native`](packages/capacitor-native)         | native helpers (predictive back, system photo picker)                                                  |
+| [`@taulit/capacitor-native`](packages/capacitor-native)         | Swift and Kotlin controls, photo previews, predictive back and picker helpers                          |
 | [`@taulit/capacitor-ident`](packages/capacitor-ident)           | the taulit studio intro on every cold start                                                            |
 
-Planned: `@taulit/capacitor-ios-shell` (SwiftPM iOS shell for xtool on Linux) and the native code of
-`@taulit/capacitor-native` as a real Capacitor plugin.
+Run `cap sync` after installing the native package. See [migration instructions](MIGRATION.md) for existing apps.
 
 ## Development
 

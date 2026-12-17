@@ -65,6 +65,8 @@ export const useStackBack = () => useContext(StackContext).back
 /** Back to the root entry from any depth, showing the root page `to` (e.g. the first tab after saving). */
 export const usePopToRoot = () => useContext(StackContext).popToRoot
 
+const TopContext = createContext(true)
+export const useOnTop = () => useContext(TopContext)
 const RootEntryContext = createContext(true)
 /**
  * Whether this page is the stack's root entry. A tab root path can also be pushed (the collection of one place,
@@ -77,12 +79,13 @@ const overlays = { open: [] as { close: () => void }[], changed: () => {} }
 
 /** While `opened`, Android back (key or gesture) calls `close` instead of popping the page. */
 export function useCloseOnBack(opened: boolean, close: () => void) {
+  const onTop = useOnTop()
   const latest = useRef(close)
   useLayoutEffect(() => {
     latest.current = close
   })
   useEffect(() => {
-    if (!opened) return () => {}
+    if (!opened || !onTop) return () => {}
     const entry = { close: () => latest.current() }
     overlays.open.push(entry)
     overlays.changed()
@@ -90,7 +93,7 @@ export function useCloseOnBack(opened: boolean, close: () => void) {
       overlays.open.splice(overlays.open.indexOf(entry), 1)
       overlays.changed()
     }
-  }, [opened])
+  }, [opened, onTop])
 }
 
 const thaw = (e: Entry): Entry => ({ ...e, frozen: undefined })
@@ -143,6 +146,8 @@ export function Stack({ rootBack }: Props) {
     }
   }
 
+  const motion = useRef<MediaQueryList | null>(null)
+  motion.current ??= matchMedia('(prefers-reduced-motion: reduce)')
   const place = (p: number) => {
     progress.current = p
     const { top, under } = pair()
@@ -155,9 +160,11 @@ export function Stack({ rootBack }: Props) {
         top.style.visibility = 'visible'
       }
       under.style.visibility = 'visible'
-      under.style.transform = `translate3d(${-(1 - p) * PARALLAX * 100}%,0,0)`
+      under.style.transform = `translate3d(${motion.current?.matches ? 0 : -(1 - p) * PARALLAX * 100}%,0,0)`
       const dim = under.lastElementChild as HTMLElement
       dim.style.opacity = String((1 - p) * DIM)
+      // A transparent layer above a scroller can still force Android WebView hit testing onto the main thread.
+      dim.style.visibility = p < 1 ? 'inherit' : ''
     }
   }
 
@@ -169,7 +176,9 @@ export function Stack({ rootBack }: Props) {
       el.style.visibility = 'hidden'
       el.style.transform = ''
       el.style.backgroundColor = ''
-      ;(el.lastElementChild as HTMLElement).style.opacity = '0'
+      const dim = el.lastElementChild as HTMLElement
+      dim.style.opacity = '0'
+      dim.style.visibility = ''
     }
   }
 
@@ -182,6 +191,12 @@ export function Stack({ rootBack }: Props) {
     stopAnim()
     hideBelowPair()
     const from = progress.current
+    // Keep direct manipulation, skip the automatic slide and spring when motion is reduced.
+    if (motion.current?.matches) {
+      place(to)
+      done?.()
+      return
+    }
     const duration = 120 + 300 * Math.abs(to - from)
     const start = performance.now()
     const step = (now: number) => {
@@ -316,6 +331,9 @@ export function Stack({ rootBack }: Props) {
       top.style.transform = ''
       top.style.backgroundColor = ''
       top.style.visibility = 'visible'
+      const dim = top.lastElementChild as HTMLElement
+      dim.style.opacity = '0'
+      dim.style.visibility = ''
     }
   }, [entries])
 
@@ -387,6 +405,7 @@ export function Stack({ rootBack }: Props) {
   // iOS (and browser): swipe from the left edge. A new swipe during a running pop finishes that pop and takes the
   // next page; a swipe during a push catches the page where it is.
   const swipe = useRef<{
+    width: number
     x: number
     y: number
     t: number
@@ -428,7 +447,7 @@ export function Stack({ rootBack }: Props) {
     }
     const onStart = (e: TouchEvent) => {
       const t = e.touches[0]!
-      if (t.clientX > EDGE) return
+      if (t.clientX > EDGE || overlays.open.length > 0) return
       if (phase.current === 'popping') {
         stopAnim()
         place(1)
@@ -440,6 +459,7 @@ export function Stack({ rootBack }: Props) {
       } else if (phase.current !== 'awaiting') return
       const from = phase.current === 'idle' ? progress.current : 0
       swipe.current = {
+        width: Math.max(1, el.clientWidth),
         x: t.clientX,
         y: t.clientY,
         t: e.timeStamp,
@@ -475,7 +495,7 @@ export function Stack({ rootBack }: Props) {
         return
       }
       phase.current = 'gesture'
-      place(Math.max(0, Math.min(1, s.from + (t.clientX - s.x) / el.clientWidth)))
+      place(Math.max(0, Math.min(1, s.from + (t.clientX - s.x) / s.width)))
     }
     const onEnd = (e: TouchEvent) => {
       const s = swipe.current
@@ -521,18 +541,20 @@ export function Stack({ rootBack }: Props) {
               else els.current.delete(entry.key)
             }}
             inert={i < entries.length - 1}
-            className="absolute inset-0 overflow-hidden will-change-transform"
+            className="absolute inset-0 overflow-clip will-change-transform"
             style={{
               visibility: i < entries.length - 1 ? 'hidden' : undefined,
               boxShadow: i > 0 ? '0 0 24px rgba(0,0,0,.25)' : undefined,
             }}
           >
-            <RootEntryContext.Provider value={i === 0}>
-              <RouterContextProvider router={entry.frozen ?? router}>
-                <Outlet />
-              </RouterContextProvider>
-            </RootEntryContext.Provider>
-            <div className="pointer-events-none absolute inset-0 bg-black opacity-0" />
+            <TopContext.Provider value={i === entries.length - 1}>
+              <RootEntryContext.Provider value={i === 0}>
+                <RouterContextProvider router={entry.frozen ?? router}>
+                  <Outlet />
+                </RouterContextProvider>
+              </RootEntryContext.Provider>
+            </TopContext.Provider>
+            <div className="pointer-events-none invisible absolute inset-0 bg-black opacity-0" />
           </div>
         ))}
       </div>

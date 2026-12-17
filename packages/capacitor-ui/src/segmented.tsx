@@ -1,3 +1,4 @@
+import { feedback } from '@taulit/capacitor-native'
 import { Segmented as KonstaSegmented, SegmentedButton } from 'konsta/react'
 import { tv } from 'tailwind-variants'
 import { useSlots, type ComponentConfig } from './config.tsx'
@@ -29,7 +30,11 @@ export function Segmented<T extends string>({ options, value, onChange, ui }: Pr
           key={option}
           className={cls('button')}
           active={value === option}
-          onClick={() => onChange(option)}
+          aria-pressed={value === option}
+          onClick={() => {
+            if (value !== option) feedback()
+            onChange(option)
+          }}
         >
           {label}
         </SegmentedButton>

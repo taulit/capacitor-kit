@@ -3,6 +3,15 @@
 Breaking changes per package and release, newest first, with the steps to update an app. Written for people and for
 coding agents.
 
+## 0.2.0 (native, navigation and UI)
+
+1. Update all three packages together. UI now has a peer dependency on `@taulit/capacitor-native`.
+   Apps that supply their own UI and navigation can install just the native package and use its `/controls` entry.
+2. Run `pnpm exec cap sync` and rebuild the iOS (SwiftPM) and Android shells. Keep the existing photo picker and back
+   plugins registered. The new TaulitControls plugin registers separately.
+3. Keep the UI theme import and Tailwind source directives. Konsta handles switches on both platforms. Test large
+   text, dark mode and swipe cancellation over a modal.
+
 ## 0.1.0 (all packages): moving an app from the template's local folders
 
 The packages replace these folders of apps made from the taulit boilerplate:
