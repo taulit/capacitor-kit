@@ -96,6 +96,8 @@ export function png(size: number, background: string | null, shapes: Shape[]) {
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk('IHDR', ihdr),
+    // without it iOS takes the colors as the display's own (P3), a shade off from the same ones in the app
+    chunk('sRGB', Buffer.alloc(1)),
     chunk('IDAT', deflateSync(raw, { level: 9 })),
     chunk('IEND', Buffer.alloc(0)),
   ])
