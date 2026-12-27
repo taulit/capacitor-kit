@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { frames, settle, warmUp, within } from './pacing.ts'
+import { frames, settle, within } from './pacing.ts'
 
 beforeEach(() => void vi.useFakeTimers())
 afterEach(() => void vi.useRealTimers())
@@ -85,40 +85,4 @@ test('settle: without frames (screen off, UI thread stalled) after max, at once 
   tap()
   await vi.advanceTimersByTimeAsync(0)
   expect(tapped.done).toBe(true)
-})
-
-test('warmUp: runs the held animations at 1/1000 speed, then seeks them to their start at full speed', async () => {
-  const f = fakeFrames()
-  const animations = [
-    { currentTime: 0 as number | null, playbackRate: 1 },
-    { currentTime: 0 as number | null, playbackRate: 1 },
-  ]
-  const warm = track(warmUp(() => animations, f.frame, 1000, 800))
-  await f.tick()
-  await f.tick()
-  // warming: started behind the hold, nearly standing still
-  expect(animations).toEqual(animations.map(() => ({ currentTime: 1000, playbackRate: 0.001 })))
-  // the slow frame while the layers are rastered, then smooth frames
-  animations[0]!.currentTime = 1000.4
-  await f.tick(450)
-  for (let i = 0; i < 6; i++) await f.tick()
-  expect(warm.done).toBe(true)
-  // from the start: the hold is over exactly now
-  expect(animations).toEqual(animations.map(() => ({ currentTime: 1000, playbackRate: 1 })))
-})
-
-test('warmUp: a tap or missing frames end it, the animations still at their start', async () => {
-  const animations = [{ currentTime: 0 as number | null, playbackRate: 1 }]
-  let tap!: () => void
-  const tapped = track(
-    warmUp(() => animations, fakeFrames().frame, 1000, 800, new Promise<void>((r) => (tap = r))),
-  )
-  tap()
-  await vi.advanceTimersByTimeAsync(0)
-  expect(tapped.done).toBe(true)
-  expect(animations[0]).toEqual({ currentTime: 1000, playbackRate: 1 })
-
-  const blind = track(warmUp(() => animations, fakeFrames().frame, 1000, 800))
-  await vi.advanceTimersByTimeAsync(200 + 800)
-  expect(blind.done).toBe(true)
 })

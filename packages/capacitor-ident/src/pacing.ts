@@ -1,6 +1,6 @@
 /**
  * Waiting on frames, for the boot script (boot.ts): when the first frame is on screen, when an Android WebView draws
- * smoothly again, the warm-up before the start. Every wait has a real timer too: without frames (Home pressed right
+ * smoothly again. Every wait has a real timer too: without frames (Home pressed right
  * after the launch, screen off, a stalled UI thread) nothing may hang, and a tap (`until`) ends any wait at once.
  */
 
@@ -55,32 +55,4 @@ export function settle(frame: Frame, max: number, until?: Promise<void>) {
     setTimeout(resolve, max)
     void until?.then(resolve)
   })
-}
-
-type Seekable = { currentTime: CSSNumberish | null; playbackRate: number }
-
-/**
- * Android warm-up: the first frames that really animate set up the compositor's layers and raster them at full
- * scale, which holds back the WebView's drawing (up to ~0.5 s on a slow device). The animations wait behind a delay
- * of `hold` (in their first frame); this runs them at 1/1000 speed, so the picture stays, until the page draws
- * smoothly (`settle`), then seeks them to their start. The caller starts its timers right after: one clock.
- */
-export async function warmUp(
-  animations: () => Seekable[],
-  frame: Frame,
-  hold: number,
-  max: number,
-  until?: Promise<void>,
-) {
-  const seek = (rate: number) => {
-    for (const a of animations()) {
-      a.playbackRate = rate
-      a.currentTime = hold
-    }
-  }
-  // the animations exist (a frame with the mode class), waiting behind the hold
-  await frames(frame, 2, 200, until)
-  seek(0.001)
-  await settle(frame, max, until)
-  seek(1)
 }

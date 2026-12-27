@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
+import type { GestureName } from './looks.ts'
 import { identMarkup } from './markup.ts'
 
 /**
@@ -13,7 +14,7 @@ const bootScript = () => readFileSync(new URL('./boot.iife.js', import.meta.url)
  * Inlines the ident (overlay markup, stylesheet, boot script) at the top of the app's index.html, so the first
  * paint already shows it. Other pages (e2e fixtures) stay untouched.
  */
-export function taulitIdent(): Plugin {
+export function taulitIdent({ gesture }: { gesture: GestureName }): Plugin {
   let script: string | undefined
   return {
     name: 'taulit-ident',
@@ -22,7 +23,7 @@ export function taulitIdent(): Plugin {
       handler(html, ctx) {
         if (ctx.path !== '/index.html') return html
         script ??= bootScript()
-        const { html: markup, css } = identMarkup()
+        const { html: markup, css } = identMarkup(gesture)
         // the script must stay a classic script: it runs while the page is parsed
         const js = script.replaceAll('</script', '<\\/script')
         if (!html.includes('<body>')) throw new Error('taulit ident: index.html has no <body>')

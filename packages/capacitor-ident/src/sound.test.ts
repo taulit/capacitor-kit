@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cues, openSound } from './sound.ts'
-import { impactAt, TIMELINES } from './timeline.ts'
+import { STONE_HIT } from './timeline.ts'
 
 beforeEach(() => void vi.useFakeTimers())
 afterEach(() => void vi.useRealTimers())
@@ -76,13 +76,13 @@ test('no Web Audio, or a context that cannot be created: silent, no error', () =
 test('a context that never starts (autoplay policy) stays silent, never blocks and is closed after the ident', () => {
   const { Context, made } = fakeContext('suspended', () => Promise.reject(new Error('gesture')))
   const sound = openSound(Context)!
-  expect(() => sound.play(cues('full'))).not.toThrow()
+  expect(() => sound.play(cues('stone'))).not.toThrow()
   expect(made.nodes).toBe(0)
   sound.release()
   expect(made.closed).toBe(1)
   // replays open their own context; none is left open
   const again = openSound(Context)!
-  again.play(cues('full'))
+  again.play(cues('stone'))
   again.release()
   expect(made.closed).toBe(2)
 })
@@ -90,7 +90,7 @@ test('a context that never starts (autoplay policy) stays silent, never blocks a
 test('a running context schedules the cues and closes once they have rung out', () => {
   const { Context, made } = fakeContext('running')
   const sound = openSound(Context)!
-  sound.play(cues('full'))
+  sound.play(cues('stone'))
   expect(made.nodes).toBeGreaterThan(20)
   sound.release()
   expect(made.closed).toBe(0)
@@ -101,7 +101,7 @@ test('a running context schedules the cues and closes once they have rung out', 
 test('a tap skip or a cut-short ident ramps it down, then closes it', () => {
   const { Context, made } = fakeContext('running')
   const sound = openSound(Context)!
-  sound.play(cues('full'))
+  sound.play(cues('stone'))
   const master = made.gains[0]!
   sound.fade(140)
   expect(master.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0, 0.14)
@@ -111,10 +111,10 @@ test('a tap skip or a cut-short ident ramps it down, then closes it', () => {
 
 test('a late start (Android ringer answer) drops the cues already past', () => {
   const { Context, made } = fakeContext('running')
-  openSound(Context)!.play(cues('full'))
+  openSound(Context)!.play(cues('stone'))
   const all = made.nodes
   const late = fakeContext('running')
-  openSound(late.Context)!.play(cues('full'), 700)
+  openSound(late.Context)!.play(cues('stone'), 520)
   expect(late.made.nodes).toBeGreaterThan(0)
   expect(late.made.nodes).toBeLessThan(all)
 })
@@ -136,11 +136,7 @@ test("WebKit's audio session is ambient only while an ident sound is open", () =
   }
 })
 
-test('cues follow the timeline; the short version keeps one tap and the impact; reduced motion none', () => {
-  const full = cues('full')
-  expect(full.find((c) => c.kind === 'impact')?.at).toBe(impactAt(TIMELINES.full))
-  expect(full.filter((c) => c.kind === 'tap')).toHaveLength(5)
-  expect(full.filter((c) => c.kind === 'tick')).toHaveLength(6)
-  expect(cues('short').map((c) => c.kind)).toEqual(['tap', 'impact'])
-  expect(cues('still')).toEqual([])
+test('the impact sounds when the picture lands; Radau is silent', () => {
+  expect(cues('stone').find((c) => c.kind === 'impact')?.at).toBe(STONE_HIT)
+  expect(cues('radau')).toEqual([])
 })

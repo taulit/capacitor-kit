@@ -1,85 +1,113 @@
 /**
- * The taulit logo on its grid, the one source of the ident's shapes: the web markup (markup.ts), the Android splash
- * drawable and the iOS launch images (native/generate.ts) are built from it. Paths use only M, H, V, L and Z.
+ * The taulit sign and the shapes the gestures are drawn from, the one source of the ident's picture: the overlay
+ * (gestures), the Android splash drawable and the iOS launch images (native/generate.ts).
  *
- * Mark: 128 × 128 units (visible part x 8 to 120, y 14 to 114), stroke 8, cut ends at 45°, stem ending in a 12 unit tip.
- * Wordmark TAULIT: 48 units high (6 × 8), letters on the same 8 grid, 16 units apart.
+ * Units: the sign is 14 wide, its middle is 0, 0. Every corner is a quarter circle, or straight (`cut`).
  */
-
-/** Fixed taulit colors, independent of the app's theme. */
-export const colors = {
-  background: '#121417',
-  cream: '#EDE8DE',
-  /** the "scored" mark of the first frame (native splash icon) */
-  scored: '#2A2D31',
+type Corners = [topLeft: number, topRight: number, bottomRight: number, bottomLeft: number]
+export type Shape = {
+  /** the middle */
+  x: number
+  y: number
+  w: number
+  h: number
+  corners: Corners
+  /** degrees */
+  rot?: number
+  cut?: boolean
 }
 
-export const MARK =
-  'M8,14 H120 L112,22 H68 V62 H100 L92,70 H68 V102 L64,114 L60,102 V70 H36 L28,62 H60 V22 H16 Z ' +
-  'M28,46 H52 L44,54 H36 Z M76,46 H100 L92,54 H84 Z'
+const STROKE = 11 / 8
+/** the sign is 2 × FOOT high, the stem ends at FOOT */
+export const FOOT = (12 + STROKE / 2) / 2
 
-type Piece = {
-  /** polygon in mark units */
-  points: string
-  /** bounding box x0, y0, x1, y1 */
-  box: [number, number, number, number]
-  /** x: cut from left to right, y: from top to bottom */
-  dir: 'x' | 'y'
-}
-
-/** The strokes in the order they are cut. */
-export const PIECES: Piece[] = [
-  { points: '8,14 120,14 112,22 16,22', box: [8, 14, 120, 22], dir: 'x' }, // top bar
-  { points: '28,46 52,46 44,54 36,54', box: [28, 46, 52, 54], dir: 'x' }, // left notch
-  { points: '76,46 100,46 92,54 84,54', box: [76, 46, 100, 54], dir: 'x' }, // right notch
-  { points: '28,62 100,62 92,70 36,70', box: [28, 62, 100, 70], dir: 'x' }, // crossbar
-  // stem: starts at y 18 (inside the top bar), so no antialiasing seam shows where the two meet
-  { points: '60,18 68,18 68,102 64,114 60,102', box: [60, 18, 68, 114], dir: 'y' },
+const bar = (from: number, to: number, top: number): Shape => ({
+  x: (from + to) / 2,
+  y: top + STROKE / 2 - FOOT,
+  w: to - from,
+  h: STROKE,
+  corners: [0, 0, 1, 1],
+})
+/** The five strokes: top bar, the two short ones, lower bar, stem. */
+export const SIGN: Shape[] = [
+  bar(-7, 7, 0),
+  bar(-4.5, -1.5, 4),
+  bar(1.5, 4.5, 4),
+  bar(-4.5, 4.5, 6),
+  {
+    x: 0,
+    y: STROKE / 4,
+    w: STROKE,
+    h: 2 * FOOT - STROKE / 2,
+    corners: [0, 0, STROKE / 2, STROKE / 2],
+  },
 ]
 
-/** Letters of TAULIT: x offset and width in wordmark units, path relative to the letter. */
-export const LETTERS: [x: number, width: number, path: string][] = [
-  [0, 40, 'M0,0 H40 L32,8 H24 V36 L20,48 L16,36 V8 H8 Z'],
-  [56, 40, 'M8,0 H32 L40,8 V48 H32 V32 H8 V48 H0 V8 Z M8,8 V24 H32 V8 Z'],
-  [112, 40, 'M0,0 H8 V40 H32 V0 H40 V40 L32,48 H8 L0,40 Z'],
-  [168, 32, 'M0,0 H8 V40 H32 L24,48 H0 Z'],
-  [216, 8, 'M0,0 H8 V48 H0 Z'],
-  [240, 40, 'M0,0 H40 L32,8 H24 V36 L20,48 L16,36 V8 H8 Z'],
-]
-export const WORD = { width: 280, height: 48 }
+/** Size of one unit on the native splash (dp on Android, pt on iOS): the sign fits Android's 192 dp icon circle. */
+export const NATIVE_UNIT = 10
+/** Size of one unit while the ident plays, in px */
+export const unitFor = (width: number, height: number) =>
+  Math.max(6, Math.min(width * 0.0349, height * 0.0161, 21))
 
-/**
- * Layout in mark units: the mark's 128 box is centred on the screen, the wordmark sits below it.
- * NATIVE_UNIT is the size of one unit on the native splash (dp on Android, pt on iOS): the 128 box is 160 × 160,
- * inside Android's 192 dp icon circle (farthest mark corner at 94 dp from the centre).
- */
-export const NATIVE_UNIT = 1.25
-/** wordmark units per mark unit */
-export const WORD_SCALE = 0.576
-/** top of the wordmark below the screen centre */
-export const WORD_TOP = 83.2
+type Point = [x: number, y: number]
+export type Step = { line: Point } | { curve: [Point, Point, Point] }
 
-/** Polygons of a path (M, H, V, L, Z only) as point lists. */
-export function polygons(path: string): [number, number][][] {
-  const out: [number, number][][] = []
-  let x = 0
-  let y = 0
-  let current: [number, number][] = []
-  for (const [, cmd = '', args = ''] of path.matchAll(/([MHVLZ])([^MHVLZ]*)/g)) {
-    const n = args
-      .trim()
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map(Number)
-    if (cmd === 'M') {
-      current = []
-      out.push(current)
-    }
-    if (cmd === 'M' || cmd === 'L') [x = x, y = y] = n
-    else if (cmd === 'H') x = n[0] ?? x
-    else if (cmd === 'V') y = n[0] ?? y
-    else continue
-    current.push([x, y])
+/** The outline of a shape in units: a start and the way around it. */
+export function outline({ x, y, w, h, corners: [tl, tr, br, bl], rot = 0, cut }: Shape) {
+  const angle = (rot * Math.PI) / 180
+  const [c, s] = [Math.cos(angle), Math.sin(angle)]
+  const at = (px: number, py: number): Point => [x + px * c - py * s, y + px * s + py * c]
+  const [r, b] = [w / 2, h / 2]
+  const steps: Step[] = []
+  const corner = ([x0, y0]: Point, [kx, ky]: Point, [x1, y1]: Point) => {
+    steps.push({ line: at(x0, y0) })
+    if (x0 === x1 && y0 === y1) return
+    // 0.5523 makes a quarter circle
+    const k = 0.5523
+    steps.push(
+      cut
+        ? { line: at(x1, y1) }
+        : {
+            curve: [
+              at(x0 + (kx - x0) * k, y0 + (ky - y0) * k),
+              at(x1 + (kx - x1) * k, y1 + (ky - y1) * k),
+              at(x1, y1),
+            ],
+          },
+    )
   }
-  return out
+  corner([r - tr, -b], [r, -b], [r, -b + tr])
+  corner([r, b - br], [r, b], [r - br, b])
+  corner([-r + bl, b], [-r, b], [-r, b - bl])
+  corner([-r, -b + tl], [-r, -b], [-r + tl, -b])
+  return { start: at(-r + tl, -b), steps }
 }
+
+const n = (p: Point) => p.map((v) => +v.toFixed(3)).join(',')
+/** SVG path of the whole sign (Android vector drawable, tests) */
+export const signPath = () =>
+  SIGN.map((shape) => {
+    const { start, steps } = outline(shape)
+    return `M${n(start)} ${steps.map((s) => ('line' in s ? `L${n(s.line)}` : `C${s.curve.map(n).join(' ')}`)).join(' ')} Z`
+  }).join(' ')
+
+/** The sign as polygons, for the launch images */
+export const signPolygons = () =>
+  SIGN.map((shape) => {
+    const { start, steps } = outline(shape)
+    const points = [start]
+    for (const step of steps) {
+      if ('line' in step) points.push(step.line)
+      else {
+        const [x0, y0] = points.at(-1)!
+        const [[x1, y1], [x2, y2], [x3, y3]] = step.curve
+        for (let i = 1; i <= 24; i++) {
+          const [t, u] = [i / 24, 1 - i / 24]
+          const mix = (a: number, p: number, q: number, d: number) =>
+            u * u * u * a + 3 * u * u * t * p + 3 * u * t * t * q + t * t * t * d
+          points.push([mix(x0, x1, x2, x3), mix(y0, y1, y2, y3)])
+        }
+      }
+    }
+    return points
+  })
