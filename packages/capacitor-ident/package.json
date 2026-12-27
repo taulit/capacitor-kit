@@ -1,7 +1,7 @@
 {
   "name": "@taulit/capacitor-ident",
-  "version": "0.1.0",
-  "description": "The taulit studio intro: the mark chiselled into stone on every cold start, with synthesised sound",
+  "version": "0.2.0",
+  "description": "The taulit sign on every cold start, with one gesture per app",
   "license": "MIT",
   "repository": {
     "type": "git",
