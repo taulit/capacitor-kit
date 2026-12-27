@@ -11,13 +11,14 @@ import { GESTURES } from './gestures/index.ts'
 import { chooseMode, shouldPlay } from './launch.ts'
 import { LOOKS, type GestureName } from './looks.ts'
 import { IDENT_ID } from './markup.ts'
-import { frames, settle, within } from './pacing.ts'
+import { advance, frames, settle, within } from './pacing.ts'
 import { cues, openSound, type Sound } from './sound.ts'
 import {
   FRAME_WAIT,
   LAUNCH_WAIT,
   LENGTH,
   LONGEST_FRAME,
+  SLACK,
   READY_WAIT,
   SETTLE_WAIT,
   SKIP_FADE,
@@ -215,7 +216,7 @@ function boot(overlay: HTMLElement) {
       await Promise.race([within(splashGone, SPLASH_WAIT), tapped])
       await Promise.race([within(Promise.all([info, link]), LAUNCH_WAIT), tapped])
       await Promise.race([within(appReady, READY_WAIT), tapped])
-    } else await info
+    } else await within(info, LAUNCH_WAIT)
     if (skipped) {
       await fade(SKIP_FADE)
       return
@@ -250,9 +251,13 @@ function boot(overlay: HTMLElement) {
       wait(length / speed + 2000),
       new Promise<void>((resolve, reject) => {
         let last: number | undefined
+        let behind = 0
         const step = (now: number) => {
           if (skipped) return
-          time += Math.min(now - (last ?? now), LONGEST_FRAME) * speed
+          const since = now - (last ?? now)
+          const moved = advance(since, behind, LONGEST_FRAME, SLACK)
+          behind += since - moved
+          time += moved * speed
           last = now
           try {
             draw()

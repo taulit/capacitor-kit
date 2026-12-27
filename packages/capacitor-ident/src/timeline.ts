@@ -35,6 +35,8 @@ export const LAUNCH_WAIT = 150
 export const SETTLE_WAIT = 800
 /** a frame that comes late moves the gesture on by this much at most, so no part of it is skipped */
 export const LONGEST_FRAME = 40
+/** late frames hold the gesture up by this much in all; after that it keeps to real time, so it always ends */
+export const SLACK = 1000
 
 /**
  * The stylesheet's own failsafe: it hides the overlay and lets taps through this long after the page shows it, should

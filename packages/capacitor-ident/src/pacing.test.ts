@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { frames, settle, within } from './pacing.ts'
+import { advance, frames, settle, within } from './pacing.ts'
 
 beforeEach(() => void vi.useFakeTimers())
 afterEach(() => void vi.useRealTimers())
@@ -85,4 +85,23 @@ test('settle: without frames (screen off, UI thread stalled) after max, at once 
   tap()
   await vi.advanceTimersByTimeAsync(0)
   expect(tapped.done).toBe(true)
+})
+
+/** ms of real time a gesture of 1600 ms takes when its frames come `each` ms apart */
+function takes(each: number) {
+  let [time, behind, real] = [0, 0, 0]
+  while (time < 1600) {
+    const moved = advance(each, behind, 40, 1000)
+    behind += each - moved
+    time += moved
+    real += each
+  }
+  return real
+}
+
+test('a hitch skips nothing, frames that stay late end the gesture on time', () => {
+  expect(advance(600, 0, 40, 1000)).toBe(40)
+  expect(takes(16)).toBeLessThan(1620)
+  expect(takes(60)).toBeLessThanOrEqual(2460)
+  expect(takes(300)).toBeLessThanOrEqual(2900)
 })

@@ -28,6 +28,16 @@ export function frames(frame: Frame, count: number, max: number, until?: Promise
   })
 }
 
+/**
+ * How far a frame that came `since` ms after the one before moves the gesture on. Late frames count as `longest`, so a
+ * hitch skips nothing, until the gesture is `slack` ms `behind` real time: a phone that is slow throughout gets there too.
+ */
+export const advance = (since: number, behind: number, longest: number, slack: number) =>
+  Math.max(
+    Math.min(since, longest),
+    behind + since - slack > 0 ? Math.min(since, behind + since - slack) : 0,
+  )
+
 /** a frame this late (ms since the one before) held back the screen */
 const SLOW_FRAME = 50
 /** frames in a row on time: the page draws smoothly again */
