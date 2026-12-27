@@ -17,7 +17,7 @@ declare global {
 
 const api = () => window.taulitIdent
 
-/** The app has rendered (call once its first screen is committed): the ident may hand off. */
+/** The app has rendered (call once its first screen is committed): the gesture opens onto it. */
 export function identAppReady() {
   requestAnimationFrame(() => {
     const ident = api()
@@ -31,7 +31,7 @@ export function identAppReady() {
   })
 }
 
-/** Launched from a notification: the boot script could not know, cut the ident short. */
+/** Launched from a notification: the boot script could not know, leave out the gesture. */
 export function shortenIdent() {
   api()?.shorten()
 }
@@ -47,4 +47,5 @@ export function replayIdent(options: { short?: boolean; slow?: boolean } = {}) {
 }
 
 /** The ident's timing, for an app's end to end tests. */
-export { SPLASH_WAIT, TIMELINES, type Mode, type Timeline } from './timeline.ts'
+export { LENGTH, SPLASH_WAIT, type Mode } from './timeline.ts'
+export type { GestureName } from './looks.ts'

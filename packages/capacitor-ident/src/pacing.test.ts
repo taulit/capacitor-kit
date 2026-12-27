@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { frames, settle, warmUp, within } from './pacing.ts'
+import { advance, frames, settle, within } from './pacing.ts'
 
 beforeEach(() => void vi.useFakeTimers())
 afterEach(() => void vi.useRealTimers())
@@ -87,38 +87,21 @@ test('settle: without frames (screen off, UI thread stalled) after max, at once 
   expect(tapped.done).toBe(true)
 })
 
-test('warmUp: runs the held animations at 1/1000 speed, then seeks them to their start at full speed', async () => {
-  const f = fakeFrames()
-  const animations = [
-    { currentTime: 0 as number | null, playbackRate: 1 },
-    { currentTime: 0 as number | null, playbackRate: 1 },
-  ]
-  const warm = track(warmUp(() => animations, f.frame, 1000, 800))
-  await f.tick()
-  await f.tick()
-  // warming: started behind the hold, nearly standing still
-  expect(animations).toEqual(animations.map(() => ({ currentTime: 1000, playbackRate: 0.001 })))
-  // the slow frame while the layers are rastered, then smooth frames
-  animations[0]!.currentTime = 1000.4
-  await f.tick(450)
-  for (let i = 0; i < 6; i++) await f.tick()
-  expect(warm.done).toBe(true)
-  // from the start: the hold is over exactly now
-  expect(animations).toEqual(animations.map(() => ({ currentTime: 1000, playbackRate: 1 })))
-})
+/** ms of real time a gesture of 1600 ms takes when its frames come `each` ms apart */
+function takes(each: number) {
+  let [time, behind, real] = [0, 0, 0]
+  while (time < 1600) {
+    const moved = advance(each, behind, 40, 1000)
+    behind += each - moved
+    time += moved
+    real += each
+  }
+  return real
+}
 
-test('warmUp: a tap or missing frames end it, the animations still at their start', async () => {
-  const animations = [{ currentTime: 0 as number | null, playbackRate: 1 }]
-  let tap!: () => void
-  const tapped = track(
-    warmUp(() => animations, fakeFrames().frame, 1000, 800, new Promise<void>((r) => (tap = r))),
-  )
-  tap()
-  await vi.advanceTimersByTimeAsync(0)
-  expect(tapped.done).toBe(true)
-  expect(animations[0]).toEqual({ currentTime: 1000, playbackRate: 1 })
-
-  const blind = track(warmUp(() => animations, fakeFrames().frame, 1000, 800))
-  await vi.advanceTimersByTimeAsync(200 + 800)
-  expect(blind.done).toBe(true)
+test('a hitch skips nothing, frames that stay late end the gesture on time', () => {
+  expect(advance(600, 0, 40, 1000)).toBe(40)
+  expect(takes(16)).toBeLessThan(1620)
+  expect(takes(60)).toBeLessThanOrEqual(2460)
+  expect(takes(300)).toBeLessThanOrEqual(2900)
 })

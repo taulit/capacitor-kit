@@ -3,6 +3,15 @@
 Breaking changes per package and release, newest first, with the steps to update an app. Written for people and for
 coding agents.
 
+## 0.2.0 (ident)
+
+1. `vite.config.ts`: `taulitIdent()` becomes `taulitIdent({ gesture: 'stone' })` with the app's own gesture.
+2. `package.json`: `ident:native` becomes `taulit-ident-native stone`. Run it and commit the files it writes, also the
+   new `values-night/taulit_ident.xml` and `TaulitIdentGround.colorset`.
+3. The ground follows the phone's appearance. Remove the old `#121417` from `capacitor.config.ts` (`backgroundColor`)
+   and the scene delegates, and give window and web view the ground instead (Stone shows how).
+4. Tests: `TIMELINES` is gone, `LENGTH[gesture]` says how long a gesture takes. The modes are `ti-full` and `ti-still`.
+
 ## 0.2.0 (native, navigation and UI)
 
 1. Update all three packages together. UI now has a peer dependency on `@taulit/capacitor-native`.

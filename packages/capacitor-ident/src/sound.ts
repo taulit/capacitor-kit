@@ -1,48 +1,33 @@
-import { impactAt, TIMELINES, type Mode } from './timeline.ts'
+import type { GestureName } from './looks.ts'
+import { STONE_HIT } from './timeline.ts'
 
 /**
- * The ident's sounds, synthesised with Web Audio (no files): filtered noise bursts with short envelopes and a little
- * resonant body, through a small generated room. Stone, not arcade: quiet, dry, short.
+ * The sounds of a gesture, synthesised with Web Audio (no files): filtered noise bursts with short envelopes and a
+ * little resonant body, through a small generated room. Quiet, dry, short.
  *
- * - scratch: the guide hairlines being scored (soft high noise, rising)
- * - tap + scrape: a chisel strike when a stroke starts, then the edge running along it
- * - impact: the stem lands (low thump, crack, grit) with the stone chips ticking away
- * - tick: one per letter
+ * - impact: the sign lands (low thump, crack, grit) with the chips ticking away
+ * - tap: the crack jumps on
+ * - scrape: the halves grind apart
  * - tail: a low stone resonance after the impact
  *
  * Never blocks the ident: when the AudioContext cannot run (autoplay policy, no audio device), it stays silent.
  */
 
-type Kind = 'scratch' | 'tap' | 'scrape' | 'impact' | 'tick' | 'tail'
+type Kind = 'tap' | 'scrape' | 'impact' | 'tail'
 type Cue = { at: number; kind: Kind; i: number; d: number }
 
-/** The cues of a mode, at the times of the timeline. */
-export function cues(mode: Mode): Cue[] {
-  if (mode === 'still') return []
-  const tl = TIMELINES[mode]
-  const impact = impactAt(tl)
-  const strikes = tl.cuts.slice(0, 4)
-  if (mode === 'short') {
-    // a single strike and the impact
-    return [
-      { at: tl.cuts[0]!.t, kind: 'tap', i: 0, d: 0 },
-      { at: impact, kind: 'impact', i: 0, d: 0 },
-    ]
-  }
-  const out: Cue[] = [{ at: 0, kind: 'scratch', i: 0, d: 320 }]
-  strikes.forEach(({ t, d }, i) => {
-    out.push({ at: t, kind: 'tap', i, d: 0 }, { at: t + 8, kind: 'scrape', i, d })
-  })
-  // the stem: struck, driven down, lands
-  out.push({ at: tl.cuts[4]!.t, kind: 'tap', i: 4, d: 0 })
-  out.push(
-    { at: impact, kind: 'impact', i: 0, d: 0 },
-    { at: impact + 20, kind: 'tail', i: 0, d: 0 },
-  )
-  for (let i = 0; i < 6; i++)
-    out.push({ at: tl.letters.t + i * tl.letters.step, kind: 'tick', i, d: 0 })
-  return out
+const CUES: Record<GestureName, Cue[]> = {
+  stone: [
+    { at: STONE_HIT, kind: 'impact', i: 0, d: 0 },
+    { at: STONE_HIT + 20, kind: 'tail', i: 0, d: 0 },
+    { at: STONE_HIT + 45, kind: 'tap', i: 1, d: 0 },
+    { at: STONE_HIT + 95, kind: 'tap', i: 3, d: 0 },
+    { at: STONE_HIT + 150, kind: 'scrape', i: 0, d: 420 },
+  ],
+  radau: [],
 }
+/** What sounds during a gesture, at the times of its picture (timeline.ts). */
+export const cues = (gesture: GestureName) => CUES[gesture]
 
 type Ctor = new () => AudioContext
 
@@ -233,17 +218,6 @@ function voices(ctx: AudioContext, out: AudioNode, noise: AudioBuffer) {
   }
 
   return {
-    scratch(at: number, { d }: Cue) {
-      const s = d / 1000
-      const [band] = burst(
-        at,
-        s,
-        env(at, 0.05, 0.07, s),
-        filter('bandpass', 3200, 0.8),
-        filter('highpass', 1800, 0.5),
-      )
-      band!.frequency.exponentialRampToValueAtTime(6000, at + s)
-    },
     tap(at: number, { i }: Cue) {
       // bright strike, slightly lower with every stroke
       burst(
@@ -276,9 +250,6 @@ function voices(ctx: AudioContext, out: AudioNode, noise: AudioBuffer) {
         [0.11, 6100],
       ] as const)
         burst(at + dt, 0.02, env(at + dt, 0.07, 0.0005, 0.012), filter('bandpass', f, 6))
-    },
-    tick(at: number, { i }: Cue) {
-      burst(at, 0.02, env(at, 0.13, 0.0005, 0.014), filter('bandpass', 6200 + (i % 2) * 700, 5))
     },
     tail(at: number) {
       burst(at, 0.9, env(at, 0.32, 0.01, 0.85), filter('bandpass', 190, 14))
