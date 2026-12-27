@@ -16,8 +16,9 @@ export const LOOKS: Record<GestureName, { light: Look; dark: Look }> = {
     light: { ground: '#F5F5F4', ink: '#1C1917', bars: 'LIGHT' },
     dark: { ground: '#1C1917', ink: '#F5F5F4', bars: 'DARK' },
   },
+  // light icons as in the rest of the app, which may never set a style of its own
   radau: {
-    light: { ground: '#FF4599', ink: '#28021B', bars: 'LIGHT' },
-    dark: { ground: '#FF4599', ink: '#28021B', bars: 'LIGHT' },
+    light: { ground: '#FF4599', ink: '#28021B', bars: 'DARK' },
+    dark: { ground: '#FF4599', ink: '#28021B', bars: 'DARK' },
   },
 }
