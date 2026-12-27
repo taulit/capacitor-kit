@@ -3,10 +3,10 @@
 The taulit sign on every cold start of an app. It stands at once, in the app's colors, while the app loads. Once the
 app's first screen is there, it makes one gesture that belongs to this app only and opens onto it.
 
-| Gesture | What happens                                                                                    | Length |
-| ------- | ----------------------------------------------------------------------------------------------- | ------ |
-| `stone` | the sign drops, the ground cracks and breaks open like a geode, the app lies inside; with sound | 1.4 s  |
-| `radau` | the sign ducks, jumps, nearly falls apart in the air and crashes down, then a fade into the app | 1.6 s  |
+| Gesture | What happens                                                                                                                                   | Length |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `stone` | the sign drops, the ground cracks and breaks open like a geode, the app lies inside; with sound                                                | 1.4 s  |
+| `radau` | the sign ducks, jumps, nearly falls apart in the air and crashes down so hard that the whole wall comes off: it swings from a corner and drops | 1.76 s |
 
 The native apps (Helix, Breathspiral) draw their gestures themselves.
 

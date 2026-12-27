@@ -7,11 +7,11 @@ import type { GestureName } from './looks.ts'
 export type Mode = 'full' | 'still'
 
 /** ms of each gesture from its first moving frame until the app is free */
-export const LENGTH: Record<GestureName, number> = { stone: 1420, radau: 1600 }
+export const LENGTH: Record<GestureName, number> = { stone: 1420, radau: 1760 }
 /** Stone: the sign hits the ground */
 export const STONE_HIT = 440
-/** Radau: the fade into the app starts */
-export const RADAU_FADE = 1360
+/** Radau: the wall drops out of the picture */
+export const RADAU_DROP = 1330
 
 /** still: the sign stands this long, then fades */
 export const STILL = 250

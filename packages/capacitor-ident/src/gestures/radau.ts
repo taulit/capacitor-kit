@@ -1,5 +1,5 @@
 import { FOOT, SIGN } from '../geometry.ts'
-import { LENGTH, RADAU_FADE } from '../timeline.ts'
+import { LENGTH, RADAU_DROP } from '../timeline.ts'
 import { clamp, fill, ground, mix, out, seg, unitAt, type Stage } from './draw.ts'
 
 const [CREAM, ORANGE] = ['#FFF6E8', '#FF5A00']
@@ -11,14 +11,28 @@ const LAND = 800
 const ORDER = [4, 0, 1, 2, 3]
 const RAYS = [-88, -68, -48, 48, 68, 88]
 
-/** Radau: the sign ducks, jumps, nearly falls apart in the air and crashes down. */
+/**
+ * The whole ground is a wall in front of the app. The crash tears it off: it swings from its top left corner, then
+ * that gives way too.
+ */
+function wall({ ctx, width, height }: Stage, t: number) {
+  const swing = Math.max(0, t - LAND - 40) / 1000
+  const drop = seg(t, RADAU_DROP, LENGTH.radau) ** 2
+  const deg = 10 * (1 - Math.exp(-swing * 5) * Math.cos(swing * 15)) + 16 * drop
+  ctx.translate(-width / 2, -height / 2 + drop * height * 1.15)
+  ctx.rotate((deg * Math.PI) / 180)
+  ctx.translate(width / 2, height / 2)
+}
+
+/** Radau: the sign ducks, jumps, nearly falls apart in the air and crashes down so hard that the wall comes off. */
 export function radau(stage: Stage, t: number) {
   const { ctx, look } = stage
   if (t >= LENGTH.radau) return
   const u = unitAt(stage, t)
   const shake = t > LAND ? Math.exp(-(t - LAND) / 100) : 0
-  ground(stage)
   ctx.save()
+  wall(stage, t)
+  ground(stage, 0)
   ctx.translate(Math.sin(t * 0.095) * 5 * shake, Math.cos(t * 0.08) * 8 * shake)
 
   const burst = seg(t, LAND, LAND + 340)
@@ -57,14 +71,4 @@ export function radau(stage: Stage, t: number) {
     fill(ctx, shape, u, loose > 0.17 ? (LOUD[i] ?? look.ink) : look.ink)
   }
   ctx.restore()
-
-  // all at once: strokes that fade one by one show where they overlap
-  const left = 1 - seg(t, RADAU_FADE, LENGTH.radau)
-  if (left < 1) {
-    ctx.globalCompositeOperation = 'destination-in'
-    ctx.globalAlpha = left
-    ground(stage)
-    ctx.globalAlpha = 1
-    ctx.globalCompositeOperation = 'source-over'
-  }
 }
